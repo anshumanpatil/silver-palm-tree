@@ -1,0 +1,11 @@
+The jyotish-golang-api module is intended to be distributed under
+the GNU Affero General Public License, version 3 or later.
+
+Swiss Ephemeris Go bindings are based on github.com/tejzpr/go-swisseph v1.0.2.
+The locally maintained source copy and its Swiss Ephemeris C files are in
+third_party/go-swisseph. Preserve the upstream LICENSE, LICENSE.dual, and
+per-file copyright and license notices.
+
+The binding's Swiss Ephemeris C sources declare AGPL or Professional License
+terms. This project has selected the AGPL option; the corresponding source
+and network-service obligations must be met before public deployment.

@@ -1,0 +1,516 @@
+openapi: 3.1.0
+info:
+  title: Jyotish Go API
+  version: 1.0.0
+  description: |
+    REST API for Jyotish chart calculations. The Go implementation currently
+    supports D1 and the legacy divisional chart keys, nakshatras, Vimshottari
+    periods, and the `ayanamsa`, `panchanga`, and `ashtakavarga` info levels.
+    Unsupported calculation options return HTTP 501. The `/api/chart/svg` and
+    `/api/doc` endpoints are not part of this API.
+servers:
+  - url: http://localhost:8080
+    description: Local Go API default
+tags:
+  - name: Health
+  - name: Calculations
+  - name: Authentication
+paths:
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register an account and start a session
+      requestBody:
+        $ref: "#/components/requestBodies/AuthCredentials"
+      responses:
+        "201":
+          $ref: "#/components/responses/AuthUser"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: Email is already registered.
+        "503":
+          description: Authentication is not configured.
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Log in and start a session
+      requestBody:
+        $ref: "#/components/requestBodies/AuthCredentials"
+      responses:
+        "200":
+          $ref: "#/components/responses/AuthUser"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid email or password.
+        "503":
+          description: Authentication is not configured.
+  /api/auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get the current session's user
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/AuthUser"
+        "401":
+          description: Not authenticated.
+        "503":
+          description: Authentication is not configured.
+  /api/auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current session
+      responses:
+        "204":
+          description: Session revoked.
+        "503":
+          description: Authentication is not configured.
+  /api/ping:
+    get:
+      tags: [Health]
+      operationId: ping
+      summary: Check API health
+      responses:
+        "200":
+          description: The API is responding.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pong]
+                properties:
+                  pong:
+                    type: string
+                    const: success
+              example:
+                pong: success
+  /api/calculate:
+    post:
+      tags: [Calculations]
+      operationId: calculateChart
+      summary: Calculate a chart for a local birth date and time
+      description: |
+        Provide calculation parameters in a JSON request body. `time_zone`
+        accepts an IANA timezone or a signed UTC offset such as `+03:30`.
+        `dst_hour` and `dst_min` are subtracted from the local time before
+        ephemeris calculation. Comma-separated `varga` and `infolevel` values
+        are trimmed. Use only currently supported `infolevel` values
+        (`ayanamsa`, `panchanga`, `ashtakavarga`); other values return HTTP 501.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/ashtakavarga:
+    post:
+      tags: [Calculations]
+      operationId: calculateAshtakavarga
+      summary: Calculate chart Ashtakavarga data
+      description: Returns user metadata and the Ashtakavarga section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/bhava:
+    post:
+      tags: [Calculations]
+      operationId: calculateBhava
+      summary: Calculate chart Bhava data
+      description: Returns user metadata and the Bhava section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/dasha:
+    post:
+      tags: [Calculations]
+      operationId: calculateDasha
+      summary: Calculate chart Dasha data
+      description: Returns user metadata and the Dasha section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/graha:
+    post:
+      tags: [Calculations]
+      operationId: calculateGraha
+      summary: Calculate chart Graha data
+      description: Returns user metadata and the Graha section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/houses:
+    post:
+      tags: [Calculations]
+      operationId: calculateHouses
+      summary: Calculate chart house occupant data
+      description: Returns user metadata and the houses section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/lagna:
+    post:
+      tags: [Calculations]
+      operationId: calculateLagna
+      summary: Calculate chart Lagna data
+      description: Returns user metadata and the Lagna section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/panchanga:
+    post:
+      tags: [Calculations]
+      operationId: calculatePanchanga
+      summary: Calculate chart Panchanga data
+      description: Returns user metadata and the Panchanga section using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/calculate/varga:
+    post:
+      tags: [Calculations]
+      operationId: calculateVarga
+      summary: Calculate chart Varga data
+      description: Returns user metadata and the selected Varga data using the shared calculation payload.
+      requestBody:
+        $ref: "#/components/requestBodies/CalculateRequestBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/now:
+    get:
+      tags: [Calculations]
+      operationId: calculateCurrentChart
+      summary: Calculate a chart for the current time
+      description: |
+        Calculates the chart for the current time in the requested timezone.
+        Defaults are latitude 35.7219, longitude 51.3347, timezone +03:30,
+        vargas D1 and D9, and nesting 2.
+      parameters:
+        - $ref: "#/components/parameters/latitudeOptional"
+        - $ref: "#/components/parameters/longitudeOptional"
+        - name: time_zone
+          in: query
+          required: false
+          description: IANA timezone or signed UTC offset.
+          schema:
+            type: string
+            default: "+03:30"
+          example: Asia/Tehran
+      responses:
+        "200":
+          $ref: "#/components/responses/ChartSuccess"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: jyotish_session
+  requestBodies:
+    AuthCredentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            properties:
+              email:
+                type: string
+                format: email
+              password:
+                type: string
+                description: Password of 8 to 72 UTF-8 bytes.
+    CalculateRequestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CalculateRequest"
+          example:
+            latitude: 28.6139
+            longitude: 77.209
+            year: 2024
+            month: 2
+            day: 29
+            hour: 12
+            min: 0
+            sec: 0
+            time_zone: "+05:30"
+            varga: "D1,D9"
+  parameters:
+    latitude:
+      name: latitude
+      in: query
+      required: true
+      description: Latitude in decimal degrees (−90 to 90).
+      schema:
+        type: number
+        minimum: -90
+        maximum: 90
+      example: 28.6139
+    longitude:
+      name: longitude
+      in: query
+      required: true
+      description: Longitude in decimal degrees (−180 to 180).
+      schema:
+        type: number
+        minimum: -180
+        maximum: 180
+      example: 77.209
+    latitudeOptional:
+      name: latitude
+      in: query
+      required: false
+      description: Latitude in decimal degrees (−90 to 90); defaults to 35.7219.
+      schema:
+        type: number
+        minimum: -90
+        maximum: 90
+        default: 35.7219
+      example: 35.7219
+    longitudeOptional:
+      name: longitude
+      in: query
+      required: false
+      description: >-
+        Longitude in decimal degrees (−180 to 180); defaults to 51.3347.
+      schema:
+        type: number
+        minimum: -180
+        maximum: 180
+        default: 51.3347
+      example: 51.3347
+  responses:
+    AuthUser:
+      description: Current user. Login and registration also set an HttpOnly session cookie.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [user]
+            properties:
+              user:
+                type: object
+                required: [email]
+                properties:
+                  email:
+                    type: string
+    ChartSuccess:
+      description: Chart calculation completed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [chart, duration_of_response, created_at]
+            properties:
+              chart:
+                type: object
+                description: Chart data; properties depend on requested options.
+                additionalProperties: true
+              duration_of_response:
+                type: number
+                format: double
+                description: Calculation duration in seconds, rounded to milliseconds.
+              created_at:
+                type: string
+                description: Server-local response creation time.
+                pattern: '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+          example:
+            chart:
+              user:
+                datetime: "2024-02-29 12:00:00"
+                time_zone: "+05:30"
+                latitude: 28.6139
+                longitude: 77.209
+              graha: {}
+              bhava: {}
+              houses: {}
+              lagna: {}
+              dasha:
+                type: vimshottari
+            duration_of_response: 0.123
+            created_at: "2024-02-29 06:30:00"
+    BadRequest:
+      description: Missing or invalid request body parameters.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            missingParameters:
+              summary: Required parameters are missing
+              value:
+                error: Missing required parameters
+                details:
+                  missing: [latitude, longitude]
+            invalidParameters:
+              summary: A parameter is invalid
+              value:
+                error: Invalid calculation parameters
+                details:
+                  reason: "latitude: must be a finite number between -90 and 90"
+    NotImplemented:
+      description: A requested calculation option is not currently supported.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: "unsupported calculation option: infolevel \"transit\""
+    InternalError:
+      description: An unexpected calculation or server error occurred.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: An internal error occurred
+  schemas:
+    CalculateRequest:
+      type: object
+      required: [latitude, longitude, year, month, day, hour, min, sec, time_zone]
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        year:
+          type: integer
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        day:
+          type: integer
+          minimum: 1
+          maximum: 31
+        hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        min:
+          type: integer
+          minimum: 0
+          maximum: 59
+        sec:
+          type: integer
+          minimum: 0
+          maximum: 59
+        time_zone:
+          type: string
+          description: IANA timezone or signed UTC offset.
+        dst_hour:
+          type: integer
+          default: 0
+          minimum: -24
+          maximum: 24
+        dst_min:
+          type: integer
+          default: 0
+          minimum: -59
+          maximum: 59
+        nesting:
+          type: integer
+          default: 0
+          minimum: 0
+          maximum: 6
+        varga:
+          type: string
+          default: D1
+          description: Comma-separated divisional chart keys.
+        infolevel:
+          type: string
+          description: Comma-separated optional calculation blocks.
+        ayanamsha:
+          type: string
+          default: lahiri
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
